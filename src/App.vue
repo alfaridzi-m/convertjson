@@ -8,6 +8,7 @@ import A4Page1 from '@/components/A4Page1.vue'
 import A4Page2 from '@/components/A4Page2.vue'
 import InfoPage1 from '@/components/InfoPage1.vue'
 import InfoPageTable from '@/components/InfoPageTable.vue'
+import InfoPageLast from '@/components/InfoPageLast.vue'
 import ToastStack from '@/components/ToastStack.vue'
 import { useToasts } from '@/composables/useToasts'
 import {
@@ -19,6 +20,8 @@ import {
 import { fetchBanjirRob, fetchGeoJson } from '@/lib/fetch-bmkg'
 import {
   DEFAULT_TABLE_HEADER_COLOR,
+  DEFAULT_TABLE_DISTRICT_TEXT_COLOR,
+  DEFAULT_TABLE_PROVINCE_TEXT_COLOR,
   DEFAULT_TABLE_TEXT_SIZE,
 } from '@/lib/infografis-constants'
 import {
@@ -64,6 +67,8 @@ const infoLoading = ref(false)
 const status = ref<'idle' | 'loading' | 'ready' | 'error'>('idle')
 
 const tableHeaderColor = ref(DEFAULT_TABLE_HEADER_COLOR)
+const tableProvinceTextColor = ref(DEFAULT_TABLE_PROVINCE_TEXT_COLOR)
+const tableDistrictTextColor = ref(DEFAULT_TABLE_DISTRICT_TEXT_COLOR)
 const tableTextSize = ref(DEFAULT_TABLE_TEXT_SIZE)
 
 const geoSourceLabel = ref('Mengambil data...')
@@ -89,6 +94,7 @@ const mapImages = ref<[string | null, string | null, string | null]>([
 const page1Ref = ref<InstanceType<typeof A4Page1> | null>(null)
 const infoPage1Ref = ref<InstanceType<typeof InfoPage1> | null>(null)
 const infoTableRefs = ref<(InstanceType<typeof InfoPageTable> | null)[]>([])
+const infoPageLastRef = ref<InstanceType<typeof InfoPageLast> | null>(null)
 
 let redrawPending = false
 
@@ -334,6 +340,8 @@ async function onDownloadInfografis() {
       const el = infoTableRefs.value[i]?.getSheetEl?.()
       if (el) sheets.push(el)
     }
+    const lastPageEl = infoPageLastRef.value?.getSheetEl?.()
+    if (lastPageEl) sheets.push(lastPageEl)
 
     if (sheets.length === 0) {
       throw new Error('Halaman infografis belum siap. Coba buka tab Infografis lalu unduh lagi.')
@@ -407,6 +415,8 @@ onMounted(() => {
         v-model:sign-city="signCity"
         v-model:sign-unit="signUnit"
         v-model:table-header-color="tableHeaderColor"
+        v-model:table-province-text-color="tableProvinceTextColor"
+        v-model:table-district-text-color="tableDistrictTextColor"
         v-model:table-text-size="tableTextSize"
         :preview-mode="previewMode"
         :geo-source-label="geoSourceLabel"
@@ -470,7 +480,13 @@ onMounted(() => {
               :rows="chunk"
               :empty-message="emptyMessage"
               :header-color="tableHeaderColor"
+              :province-text-color="tableProvinceTextColor"
+              :district-text-color="tableDistrictTextColor"
               :text-size="tableTextSize"
+              :zoom-level="zoomLevel"
+            />
+            <InfoPageLast
+              ref="infoPageLastRef"
               :zoom-level="zoomLevel"
             />
           </div>

@@ -16,6 +16,8 @@ const props = defineProps<{
   rows: TableRow[]
   emptyMessage: string
   headerColor: string
+  provinceTextColor: string
+  districtTextColor: string
   textSize: number
   zoomLevel: number
 }>()
@@ -23,6 +25,8 @@ const props = defineProps<{
 const sheetRef = ref<HTMLElement | null>(null)
 
 const accentColor = computed(() => props.headerColor || '#C45C26')
+const provinceTextColor = computed(() => props.provinceTextColor || '#C45C26')
+const districtTextColor = computed(() => props.districtTextColor || '#334155')
 
 defineExpose({
   getSheetEl: () => sheetRef.value,
@@ -97,7 +101,7 @@ defineExpose({
                 <td class="align-top px-3 py-2.5 bg-white/80">
                   <span
                     class="font-bold underline underline-offset-[3px]"
-                    :style="{ color: accentColor }"
+                    :style="{ color: provinceTextColor }"
                   >
                     {{ row.prov }}
                   </span>
@@ -105,7 +109,8 @@ defineExpose({
                 <td
                   v-for="(lines, ci) in row.cells"
                   :key="ci"
-                  class="align-top px-3 py-2.5 bg-white/80 text-slate-700"
+                  class="align-top px-3 py-2.5 bg-white/80"
+                  :style="{ color: districtTextColor }"
                 >
                   <template v-if="lines && lines.length">
                     <div
@@ -114,7 +119,7 @@ defineExpose({
                       class="mb-1.5 last:mb-0"
                     >
                       <template v-if="line.includes(':')">
-                        <strong class="font-bold text-slate-900">{{
+                        <strong class="font-bold">{{
                           line.slice(0, line.indexOf(':') + 1)
                         }}</strong
                         >{{ line.slice(line.indexOf(':') + 1) }}

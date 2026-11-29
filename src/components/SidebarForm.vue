@@ -8,6 +8,8 @@ const docNumber = defineModel<string>('docNumber', { required: true })
 const signCity = defineModel<string>('signCity', { required: true })
 const signUnit = defineModel<string>('signUnit', { required: true })
 const tableHeaderColor = defineModel<string>('tableHeaderColor', { required: true })
+const tableProvinceTextColor = defineModel<string>('tableProvinceTextColor', { required: true })
+const tableDistrictTextColor = defineModel<string>('tableDistrictTextColor', { required: true })
 const tableTextSize = defineModel<number>('tableTextSize', { required: true })
 
 const props = defineProps<{
@@ -31,10 +33,10 @@ const daySummaries = computed(() => {
   })
 })
 
-function onColorText(e: Event) {
+function onColorTextFor(e: Event, setter: (value: string) => void) {
   const val = (e.target as HTMLInputElement).value.trim()
   if (/^#[0-9A-Fa-f]{6}$/.test(val)) {
-    tableHeaderColor.value = val.toUpperCase()
+    setter(val.toUpperCase())
   }
 }
 </script>
@@ -97,7 +99,7 @@ function onColorText(e: Event) {
           Gaya Tabel Infografis
         </h2>
         <p class="ui-muted mt-1">
-          Warna header dan ukuran teks tabel halaman 2+ (pratinjau &amp; export).
+          Warna header/teks dan ukuran tabel halaman 2+ (pratinjau &amp; export).
         </p>
       </div>
 
@@ -133,8 +135,82 @@ function onColorText(e: Event) {
               placeholder="#C45C26"
               aria-label="Kode hex warna header tabel"
               class="min-w-0 flex-1 border-0 bg-transparent px-3 font-mono text-sm uppercase tracking-wider text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)]"
-              @change="onColorText"
-              @blur="onColorText"
+              @change="(e) => onColorTextFor(e, (v) => (tableHeaderColor = v))"
+              @blur="(e) => onColorTextFor(e, (v) => (tableHeaderColor = v))"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label for="inputProvinceTextColorHex" class="ui-label">Warna Teks Provinsi</label>
+          <div
+            class="flex h-9 items-stretch overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-0)] focus-within:border-[var(--accent)] focus-within:shadow-[0_0_0_2px_color-mix(in_srgb,var(--accent)_35%,transparent)]"
+          >
+            <label
+              for="inputProvinceTextColor"
+              class="relative w-10 shrink-0 cursor-pointer border-r border-[var(--border-subtle)]"
+              :title="tableProvinceTextColor"
+            >
+              <span
+                class="block h-full w-full"
+                :style="{ backgroundColor: tableProvinceTextColor }"
+                aria-hidden="true"
+              />
+              <input
+                id="inputProvinceTextColor"
+                v-model="tableProvinceTextColor"
+                type="color"
+                class="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                aria-label="Pilih warna teks provinsi"
+              />
+            </label>
+            <input
+              id="inputProvinceTextColorHex"
+              type="text"
+              :value="tableProvinceTextColor"
+              maxlength="7"
+              placeholder="#C45C26"
+              aria-label="Kode hex warna teks provinsi"
+              class="min-w-0 flex-1 border-0 bg-transparent px-3 font-mono text-sm uppercase tracking-wider text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)]"
+              @change="(e) => onColorTextFor(e, (v) => (tableProvinceTextColor = v))"
+              @blur="(e) => onColorTextFor(e, (v) => (tableProvinceTextColor = v))"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label for="inputDistrictTextColorHex" class="ui-label">Warna Teks Kecamatan</label>
+          <div
+            class="flex h-9 items-stretch overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-0)] focus-within:border-[var(--accent)] focus-within:shadow-[0_0_0_2px_color-mix(in_srgb,var(--accent)_35%,transparent)]"
+          >
+            <label
+              for="inputDistrictTextColor"
+              class="relative w-10 shrink-0 cursor-pointer border-r border-[var(--border-subtle)]"
+              :title="tableDistrictTextColor"
+            >
+              <span
+                class="block h-full w-full"
+                :style="{ backgroundColor: tableDistrictTextColor }"
+                aria-hidden="true"
+              />
+              <input
+                id="inputDistrictTextColor"
+                v-model="tableDistrictTextColor"
+                type="color"
+                class="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                aria-label="Pilih warna teks kecamatan"
+              />
+            </label>
+            <input
+              id="inputDistrictTextColorHex"
+              type="text"
+              :value="tableDistrictTextColor"
+              maxlength="7"
+              placeholder="#334155"
+              aria-label="Kode hex warna teks kecamatan"
+              class="min-w-0 flex-1 border-0 bg-transparent px-3 font-mono text-sm uppercase tracking-wider text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)]"
+              @change="(e) => onColorTextFor(e, (v) => (tableDistrictTextColor = v))"
+              @blur="(e) => onColorTextFor(e, (v) => (tableDistrictTextColor = v))"
             />
           </div>
         </div>
