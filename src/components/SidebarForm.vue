@@ -50,7 +50,7 @@ function onColorText(e: Event) {
           Atribut Surat &amp; Penandatangan
         </h2>
         <p class="ui-muted mt-1">
-          Seluruh data peta, periode 3 hari, tabel wilayah, dan himbauan diambil otomatis dari source BMKG.
+          Data peta, periode, tabel wilayah, dan himbauan dimuat otomatis.
         </p>
       </div>
 
@@ -157,21 +157,14 @@ function onColorText(e: Event) {
     <section class="ui-panel space-y-3.5">
       <h2 class="ui-section-title">
         <i class="fa-solid fa-satellite-dish text-[var(--success)]" />
-        Status Source Data BMKG (Otomatis)
+        Status Sumber Data
       </h2>
 
       <div class="space-y-2 text-sm">
         <div
           class="rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-0)] p-3"
         >
-          <div class="flex items-center justify-between gap-2">
-            <span class="font-semibold text-[var(--text-primary)]">indonesia-prov.geojson</span>
-            <span
-              class="rounded-full border border-[color-mix(in_srgb,var(--success)_35%,transparent)] bg-[color-mix(in_srgb,var(--success)_18%,transparent)] px-2 py-0.5 text-xs font-semibold text-[var(--success)]"
-            >
-              GeoJSON
-            </span>
-          </div>
+          <div class="font-semibold text-[var(--text-primary)]">Peta</div>
           <div class="ui-muted mt-1 break-all">
             {{ geoSourceLabel }}
           </div>
@@ -180,14 +173,7 @@ function onColorText(e: Event) {
         <div
           class="rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-0)] p-3"
         >
-          <div class="flex items-center justify-between gap-2">
-            <span class="font-semibold text-[var(--text-primary)]">banjirrob_combine.json</span>
-            <span
-              class="rounded-full border border-[color-mix(in_srgb,var(--info)_35%,transparent)] bg-[color-mix(in_srgb,var(--info)_18%,transparent)] px-2 py-0.5 text-xs font-semibold text-[var(--info)]"
-            >
-              JSON
-            </span>
-          </div>
+          <div class="font-semibold text-[var(--text-primary)]">Data</div>
           <div class="ui-muted mt-1 break-all">
             {{ robSourceLabel }}
           </div>

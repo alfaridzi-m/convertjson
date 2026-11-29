@@ -66,8 +66,8 @@ const status = ref<'idle' | 'loading' | 'ready' | 'error'>('idle')
 const tableHeaderColor = ref(DEFAULT_TABLE_HEADER_COLOR)
 const tableTextSize = ref(DEFAULT_TABLE_TEXT_SIZE)
 
-const geoSourceLabel = ref('Mengambil dari maritim.bmkg.go.id...')
-const robSourceLabel = ref('Mengambil dari maritim.bmkg.go.id...')
+const geoSourceLabel = ref('Mengambil data...')
+const robSourceLabel = ref('Mengambil data...')
 
 const baseDateISO = ref(toISODate(new Date()))
 const startDateH1ISO = ref(addDaysISO(toISODate(new Date()), 1))
@@ -222,9 +222,8 @@ async function loadAllBMKGData(forceRefresh = false) {
     })
     .catch(() => {
       normalizedByDate.value = {}
-      robSourceLabel.value =
-        'Gagal memuat banjirrob_combine.json dari server BMKG'
-      showToast('Gagal memuat banjirrob_combine.json', 'error')
+      robSourceLabel.value = 'Gagal memuat data JSON'
+      showToast('Gagal memuat data JSON', 'error')
     })
 
   const geoPromise = fetchGeoJson(forceRefresh)
@@ -232,13 +231,12 @@ async function loadAllBMKGData(forceRefresh = false) {
       const geo = res.data as GeoJsonData
       preparedFeatures.value = prepareGeoFeatures(geo)
       const count = (geo.features || []).length
-      geoSourceLabel.value = `Aktif (${count} poligon provinsi • ${res.via})`
+      geoSourceLabel.value = `Aktif (${count} poligon • ${res.via})`
       geoOk = true
     })
     .catch(() => {
-      geoSourceLabel.value =
-        'Gagal memuat indonesia-prov.geojson dari server BMKG'
-      showToast('Gagal memuat indonesia-prov.geojson', 'error')
+      geoSourceLabel.value = 'Gagal memuat data GeoJSON'
+      showToast('Gagal memuat data GeoJSON', 'error')
     })
 
   await Promise.all([robPromise, geoPromise])
@@ -248,10 +246,10 @@ async function loadAllBMKGData(forceRefresh = false) {
 
   if (geoOk && robOk) {
     status.value = 'ready'
-    showToast('Source BMKG berhasil dimuat', 'success')
+    showToast('Data berhasil dimuat', 'success')
   } else if (geoOk || robOk) {
     status.value = 'ready'
-    showToast('Sebagian source BMKG berhasil dimuat', 'warning')
+    showToast('Sebagian data berhasil dimuat', 'warning')
   } else {
     status.value = 'error'
   }

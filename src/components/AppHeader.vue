@@ -51,7 +51,7 @@ const statusLabel: Record<string, string> = {
         >
           <img
             :src="LOGO_SRC"
-            alt="Logo BMKG"
+            alt=""
             class="h-full w-full object-contain"
           />
         </div>
@@ -60,7 +60,7 @@ const statusLabel: Record<string, string> = {
             <h1
               class="text-sm font-semibold tracking-[var(--tracking-display)] sm:text-base"
             >
-              BMKG Maritim • Generator PDF &amp; Infografis Banjir Pesisir (Rob)
+              Generator PDF &amp; Infografis
             </h1>
             <span
               class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium"
@@ -73,13 +73,6 @@ const statusLabel: Record<string, string> = {
               {{ statusLabel[status] }}
             </span>
           </div>
-          <p class="ui-muted mt-0.5 hidden sm:block">
-            Konversi otomatis
-            <code class="font-mono text-[var(--info)]">banjirrob_combine.json</code>
-            &amp;
-            <code class="font-mono text-[var(--success)]">indonesia-prov.geojson</code>
-            ke PDF resmi &amp; infografis PNG
-          </p>
         </div>
       </div>
 
@@ -94,7 +87,7 @@ const statusLabel: Record<string, string> = {
             class="fa-solid fa-arrows-rotate text-[var(--success)]"
             :class="{ 'fa-spin': status === 'loading' }"
           />
-          <span>Muat Ulang Source BMKG</span>
+          <span>Muat Ulang Data</span>
         </button>
         <button
           type="button"
