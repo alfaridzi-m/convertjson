@@ -1,5 +1,24 @@
+# Dependencies
+node_modules/
+
+# Build
+dist/
+dist-ssr/
+out/
+build/
+*.local
+
+# Vite / TypeScript cache
+.vite/
+*.tsbuildinfo
+
+# Env / secrets
+.env
+.env.*
+!.env.example
+
 # Logs
-logs
+logs/
 *.log
 npm-debug.log*
 yarn-debug.log*
@@ -7,18 +26,41 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
-node_modules
-dist
-dist-ssr
-*.local
+# Test / coverage
+coverage/
+*.lcov
+.nyc_output/
 
-# Editor directories and files
+# OS
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Editor
 .vscode/*
 !.vscode/extensions.json
-.idea
-.DS_Store
+.idea/
 *.suo
 *.ntvs*
 *.njsproj
 *.sln
 *.sw?
+*.swp
+*~
+
+# Agent / AI tooling (local)
+.agents/
+.claude/
+.claude-plugin/
+.cursor/
+.github/copilot-instructions.md
+.zed/
+.clinerules
+.cursorrules
+.windsurfrules
+.mcp.json
+AGENTS.md
+CLAUDE.md
+opencode.json
+UNSLOP-REPORT.md

@@ -1,21 +1,21 @@
 <script setup lang="ts">
 import { formatIndonesianDate, getThreeDatesISO } from '@/lib/dates'
+import { TABLE_TEXT_SIZES } from '@/lib/infografis-constants'
 import type { NormalizedByDate } from '@/lib/types'
 import { computed } from 'vue'
 
 const docNumber = defineModel<string>('docNumber', { required: true })
 const signCity = defineModel<string>('signCity', { required: true })
 const signUnit = defineModel<string>('signUnit', { required: true })
+const tableHeaderColor = defineModel<string>('tableHeaderColor', { required: true })
+const tableTextSize = defineModel<number>('tableTextSize', { required: true })
 
 const props = defineProps<{
+  previewMode: 'pdf' | 'infografis'
   geoSourceLabel: string
   robSourceLabel: string
   startDateH1: string
   normalizedByDate: NormalizedByDate
-}>()
-
-const emit = defineEmits<{
-  download: []
 }>()
 
 const daySummaries = computed(() => {
@@ -30,126 +30,192 @@ const daySummaries = computed(() => {
     }
   })
 })
+
+function onColorText(e: Event) {
+  const val = (e.target as HTMLInputElement).value.trim()
+  if (/^#[0-9A-Fa-f]{6}$/.test(val)) {
+    tableHeaderColor.value = val.toUpperCase()
+  }
+}
 </script>
 
 <template>
-  <aside class="w-full lg:w-[370px] xl:w-[390px] shrink-0 flex flex-col gap-4">
-    <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 space-y-4">
+  <aside
+    class="flex w-full shrink-0 flex-col gap-4 lg:sticky lg:top-0 lg:max-h-full lg:w-[370px] lg:self-start lg:overflow-y-auto xl:w-[390px]"
+  >
+    <section v-show="previewMode === 'pdf'" class="ui-panel space-y-4">
       <div>
-        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
-          <i class="fa-solid fa-file-signature text-sky-600" />
+        <h2 class="ui-section-title">
+          <i class="fa-solid fa-file-signature text-[var(--accent)]" />
           Atribut Surat &amp; Penandatangan
         </h2>
-        <p class="text-[11px] text-slate-400 mt-1">
+        <p class="ui-muted mt-1">
           Seluruh data peta, periode 3 hari, tabel wilayah, dan himbauan diambil otomatis dari source BMKG.
         </p>
       </div>
 
-      <div class="space-y-3.5 text-xs">
+      <div class="space-y-3.5 text-sm">
         <div>
-          <label for="inputDocNumber" class="block font-semibold text-slate-700 mb-1.5">
-            Nomor Surat (No:)
-          </label>
+          <label for="inputDocNumber" class="ui-label">Nomor Surat (No:)</label>
           <input
             id="inputDocNumber"
             v-model="docNumber"
             type="text"
             placeholder="B/ME.01.02/PDBP/(Nomor Produk)/(UPT)/(Bulan Romawi)/(Tahun)"
-            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-xs focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition"
+            class="ui-input focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface-0)] hover:border-[var(--text-muted)] active:border-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-60 transition-colors motion-reduce:transition-none motion-reduce:transform-none"
           />
         </div>
 
         <div>
-          <label for="inputSignCity" class="block font-semibold text-slate-700 mb-1.5">
-            Kota
-          </label>
+          <label for="inputSignCity" class="ui-label">Kota</label>
           <input
             id="inputSignCity"
             v-model="signCity"
             type="text"
             placeholder="Masukkan kota penandatangan"
-            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-xs focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition"
+            class="ui-input focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface-0)] hover:border-[var(--text-muted)] active:border-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-60 transition-colors motion-reduce:transition-none motion-reduce:transform-none"
           />
         </div>
 
         <div>
-          <label for="inputSignUnit" class="block font-semibold text-slate-700 mb-1.5">
-            Unit Penandatangan
-          </label>
+          <label for="inputSignUnit" class="ui-label">Unit Penandatangan</label>
           <input
             id="inputSignUnit"
             v-model="signUnit"
             type="text"
             placeholder="Masukkan unit penandatangan"
-            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-xs focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition"
+            class="ui-input focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface-0)] hover:border-[var(--text-muted)] active:border-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-60 transition-colors motion-reduce:transition-none motion-reduce:transform-none"
           />
         </div>
       </div>
+    </section>
 
-      <div class="pt-2">
-        <button
-          type="button"
-          class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white text-xs font-semibold shadow-md shadow-blue-600/20 transition flex items-center justify-center gap-2"
-          @click="emit('download')"
-        >
-          <i class="fa-solid fa-file-arrow-down" />
-          <span>Cetak / Download PDF Sekarang</span>
-        </button>
+    <section v-show="previewMode === 'infografis'" class="ui-panel space-y-3.5">
+      <div>
+        <h2 class="ui-section-title">
+          <i class="fa-solid fa-palette text-[var(--warning)]" />
+          Gaya Tabel Infografis
+        </h2>
+        <p class="ui-muted mt-1">
+          Warna header dan ukuran teks tabel halaman 2+ (pratinjau &amp; export).
+        </p>
+      </div>
+
+      <div class="space-y-3 text-sm">
+        <div>
+          <label for="inputHeaderColorHex" class="ui-label">Warna Header Tabel</label>
+          <div
+            class="flex h-9 items-stretch overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-0)] focus-within:border-[var(--accent)] focus-within:shadow-[0_0_0_2px_color-mix(in_srgb,var(--accent)_35%,transparent)]"
+          >
+            <label
+              for="inputHeaderColor"
+              class="relative w-10 shrink-0 cursor-pointer border-r border-[var(--border-subtle)]"
+              :title="tableHeaderColor"
+            >
+              <span
+                class="block h-full w-full"
+                :style="{ backgroundColor: tableHeaderColor }"
+                aria-hidden="true"
+              />
+              <input
+                id="inputHeaderColor"
+                v-model="tableHeaderColor"
+                type="color"
+                class="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                aria-label="Pilih warna header tabel"
+              />
+            </label>
+            <input
+              id="inputHeaderColorHex"
+              type="text"
+              :value="tableHeaderColor"
+              maxlength="7"
+              placeholder="#C45C26"
+              aria-label="Kode hex warna header tabel"
+              class="min-w-0 flex-1 border-0 bg-transparent px-3 font-mono text-sm uppercase tracking-wider text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)]"
+              @change="onColorText"
+              @blur="onColorText"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label for="inputTextSize" class="ui-label">Ukuran Teks Tabel</label>
+          <select
+            id="inputTextSize"
+            v-model.number="tableTextSize"
+            class="ui-input focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface-0)] hover:border-[var(--text-muted)] active:border-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-60 transition-colors motion-reduce:transition-none motion-reduce:transform-none"
+          >
+            <option v-for="sz in TABLE_TEXT_SIZES" :key="sz" :value="sz">
+              {{ sz }} px
+            </option>
+          </select>
+        </div>
       </div>
     </section>
 
-    <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 space-y-3.5">
-      <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
-        <i class="fa-solid fa-satellite-dish text-emerald-600" />
+    <section class="ui-panel space-y-3.5">
+      <h2 class="ui-section-title">
+        <i class="fa-solid fa-satellite-dish text-[var(--success)]" />
         Status Source Data BMKG (Otomatis)
       </h2>
 
-      <div class="space-y-2 text-xs">
-        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+      <div class="space-y-2 text-sm">
+        <div
+          class="rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-0)] p-3"
+        >
           <div class="flex items-center justify-between gap-2">
-            <span class="font-semibold text-slate-700">indonesia-prov.geojson</span>
-            <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold">
+            <span class="font-semibold text-[var(--text-primary)]">indonesia-prov.geojson</span>
+            <span
+              class="rounded-full border border-[color-mix(in_srgb,var(--success)_35%,transparent)] bg-[color-mix(in_srgb,var(--success)_18%,transparent)] px-2 py-0.5 text-xs font-semibold text-[var(--success)]"
+            >
               GeoJSON
             </span>
           </div>
-          <div class="text-[11px] text-slate-500 mt-1 break-all">
+          <div class="ui-muted mt-1 break-all">
             {{ geoSourceLabel }}
           </div>
         </div>
 
-        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+        <div
+          class="rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-0)] p-3"
+        >
           <div class="flex items-center justify-between gap-2">
-            <span class="font-semibold text-slate-700">banjirrob_combine.json</span>
-            <span class="text-[10px] px-2 py-0.5 rounded-full bg-sky-100 text-sky-700 font-semibold">
+            <span class="font-semibold text-[var(--text-primary)]">banjirrob_combine.json</span>
+            <span
+              class="rounded-full border border-[color-mix(in_srgb,var(--info)_35%,transparent)] bg-[color-mix(in_srgb,var(--info)_18%,transparent)] px-2 py-0.5 text-xs font-semibold text-[var(--info)]"
+            >
               JSON
             </span>
           </div>
-          <div class="text-[11px] text-slate-500 mt-1 break-all">
+          <div class="ui-muted mt-1 break-all">
             {{ robSourceLabel }}
           </div>
         </div>
       </div>
 
       <div>
-        <div class="text-[11px] font-semibold text-slate-500 mb-2">
+        <div class="mb-2 text-xs font-semibold text-[var(--text-muted)]">
           Ringkasan Kejadian 3 Hari (H+1 s/d H+3)
         </div>
         <div class="grid grid-cols-3 gap-2">
           <div
             v-for="day in daySummaries"
             :key="day.label"
-            class="rounded-xl border p-2 text-center"
+            class="rounded-[var(--radius-lg)] border p-2 text-left"
             :class="
               day.hasData
-                ? 'bg-amber-50 border-amber-200 text-amber-900'
-                : 'bg-slate-50 border-slate-200 text-slate-500'
+                ? 'border-[color-mix(in_srgb,var(--warning)_40%,var(--border-subtle))] bg-[color-mix(in_srgb,var(--warning)_12%,var(--surface-0))] text-[var(--text-primary)]'
+                : 'border-[var(--border-subtle)] bg-[var(--surface-0)] text-[var(--text-muted)]'
             "
           >
-            <div class="text-[10px] font-bold uppercase tracking-wider opacity-75">
+            <div class="text-xs font-semibold uppercase tracking-wider opacity-75">
               {{ day.label }}
             </div>
-            <div class="text-[11px] font-bold truncate mt-0.5">{{ day.date }}</div>
-            <div class="text-[10.5px] mt-0.5 font-medium">{{ day.count }} Provinsi</div>
+            <div class="mt-0.5 truncate text-xs font-semibold">{{ day.date }}</div>
+            <div class="mt-0.5 text-xs font-medium tabular-nums">
+              {{ day.count }} Provinsi
+            </div>
           </div>
         </div>
       </div>

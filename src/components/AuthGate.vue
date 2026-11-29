@@ -31,31 +31,29 @@ function submit() {
 
 <template>
   <div
-    class="min-h-screen flex items-center justify-center bg-slate-900 px-4"
+    class="flex min-h-screen items-center justify-center bg-[var(--surface-0)] px-4"
   >
     <form
-      class="w-full max-w-sm bg-white rounded-2xl shadow-xl border border-slate-200 p-6 sm:p-8"
+      class="w-full max-w-sm rounded-[var(--radius-xl)] border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-6 shadow-[var(--shadow-md)] sm:p-8"
       :class="{ 'animate-shake': shake }"
       @submit.prevent="submit"
     >
-      <label class="block text-sm font-medium text-slate-700 mb-1.5" for="auth-password">
-        Password
-      </label>
+      <label class="ui-label" for="auth-password">Password</label>
       <input
         id="auth-password"
         v-model="password"
         type="password"
         autocomplete="current-password"
         autofocus
-        class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-slate-800 outline-none focus:border-slate-500 focus:ring-2 focus:ring-slate-200"
+        class="ui-input focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface-0)] hover:border-[var(--text-muted)] active:border-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-60 transition-colors motion-reduce:transition-none motion-reduce:transform-none"
         placeholder="••••••••"
       />
 
-      <p v-if="error" class="mt-2 text-sm text-rose-600">{{ error }}</p>
+      <p v-if="error" class="mt-2 text-sm text-[var(--danger)]">{{ error }}</p>
 
       <button
         type="submit"
-        class="mt-5 w-full rounded-xl bg-slate-900 text-white font-semibold py-2.5 hover:bg-slate-800 transition-colors"
+        class="ui-btn ui-btn-primary mt-5 w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface-0)] hover:brightness-110 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60 transition-colors motion-reduce:transition-none motion-reduce:transform-none"
       >
         Masuk
       </button>
@@ -81,5 +79,11 @@ function submit() {
 
 .animate-shake {
   animation: shake 0.4s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-shake {
+    animation: none;
+  }
 }
 </style>

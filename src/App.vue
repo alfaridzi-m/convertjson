@@ -6,6 +6,8 @@ import SidebarForm from '@/components/SidebarForm.vue'
 import PreviewToolbar from '@/components/PreviewToolbar.vue'
 import A4Page1 from '@/components/A4Page1.vue'
 import A4Page2 from '@/components/A4Page2.vue'
+import InfoPage1 from '@/components/InfoPage1.vue'
+import InfoPageTable from '@/components/InfoPageTable.vue'
 import ToastStack from '@/components/ToastStack.vue'
 import { useToasts } from '@/composables/useToasts'
 import {
@@ -15,6 +17,16 @@ import {
   toISODate,
 } from '@/lib/dates'
 import { fetchBanjirRob, fetchGeoJson } from '@/lib/fetch-bmkg'
+import {
+  DEFAULT_TABLE_HEADER_COLOR,
+  DEFAULT_TABLE_TEXT_SIZE,
+} from '@/lib/infografis-constants'
+import {
+  formatInfografisDateRange,
+  generateInfografisZip,
+  preloadInfografisBackground,
+} from '@/lib/infografis'
+import { paginateTableRows } from '@/lib/infografis-paginate'
 import {
   prepareGeoFeatures,
   preloadEsriSatelliteTiles,
@@ -45,8 +57,14 @@ const docNumber = ref('')
 const signCity = ref('Jakarta')
 const signUnit = ref('Direktorat Meteorologi Maritim')
 const zoomLevel = ref(1)
+const pdfZoomLevel = ref(1)
+const previewMode = ref<'pdf' | 'infografis'>('pdf')
 const pdfLoading = ref(false)
+const infoLoading = ref(false)
 const status = ref<'idle' | 'loading' | 'ready' | 'error'>('idle')
+
+const tableHeaderColor = ref(DEFAULT_TABLE_HEADER_COLOR)
+const tableTextSize = ref(DEFAULT_TABLE_TEXT_SIZE)
 
 const geoSourceLabel = ref('Mengambil dari maritim.bmkg.go.id...')
 const robSourceLabel = ref('Mengambil dari maritim.bmkg.go.id...')
@@ -62,13 +80,24 @@ const selectedProvPerCanvas = ref<[string | null, string | null, string | null]>
 ])
 const canvasHitBoxes = ref<[HitBox[], HitBox[], HitBox[]]>([[], [], []])
 const esriTilesCache = reactive<Record<string, HTMLImageElement>>({})
+const mapImages = ref<[string | null, string | null, string | null]>([
+  null,
+  null,
+  null,
+])
 
 const page1Ref = ref<InstanceType<typeof A4Page1> | null>(null)
+const infoPage1Ref = ref<InstanceType<typeof InfoPage1> | null>(null)
+const infoTableRefs = ref<(InstanceType<typeof InfoPageTable> | null)[]>([])
 
 let redrawPending = false
 
 const tableData = computed(() =>
   buildThreeDayTableData(startDateH1ISO.value, normalizedByDate.value),
+)
+
+const tablePages = computed(() =>
+  paginateTableRows(tableData.value.rows, tableTextSize.value),
 )
 
 const validRangeText = computed(() => {
@@ -85,6 +114,10 @@ const dayHeaders = computed(
     ],
 )
 
+const infoDateRangeText = computed(() =>
+  formatInfografisDateRange(tableData.value.dates),
+)
+
 const emptyMessage = computed(() => {
   const { dates } = tableData.value
   return `Tidak terdapat wilayah potensi banjir pesisir (rob) pada periode ${formatIndonesianDate(dates[0], false)} s/d ${formatIndonesianDate(dates[2], false)}.`
@@ -94,6 +127,32 @@ const signDateText = computed(() => {
   const city = signCity.value.trim() || 'Jakarta'
   return `${city}, ${formatIndonesianDate(baseDateISO.value, false)}`
 })
+
+function setInfoTableRef(el: unknown, index: number) {
+  if (el) {
+    infoTableRefs.value[index] = el as InstanceType<typeof InfoPageTable>
+  } else {
+    infoTableRefs.value[index] = null
+  }
+}
+
+function syncMapImages() {
+  const canvases = page1Ref.value?.getMapCanvases?.() || []
+  const next: [string | null, string | null, string | null] = [null, null, null]
+  for (let i = 0; i < 3; i++) {
+    const canvas = canvases[i]
+    if (!canvas || canvas.width === 0) {
+      next[i] = null
+      continue
+    }
+    try {
+      next[i] = canvas.toDataURL('image/jpeg', 0.92)
+    } catch {
+      next[i] = null
+    }
+  }
+  mapImages.value = next
+}
 
 function scheduleCanvasRedraw() {
   if (redrawPending) return
@@ -123,6 +182,7 @@ function renderAllCanvases() {
     })
   }
   canvasHitBoxes.value = nextHitBoxes
+  syncMapImages()
 }
 
 function autoResolveDatesFromSource() {
@@ -228,7 +288,7 @@ function onMapClick(dayIndex: number, e: MouseEvent) {
 }
 
 async function onDownloadPdf() {
-  if (pdfLoading.value) return
+  if (pdfLoading.value || infoLoading.value) return
   pdfLoading.value = true
   try {
     renderAllCanvases()
@@ -252,6 +312,63 @@ async function onDownloadPdf() {
   }
 }
 
+async function onDownloadInfografis() {
+  if (pdfLoading.value || infoLoading.value) return
+  infoLoading.value = true
+
+  const prevMode = previewMode.value
+  const prevZoom = zoomLevel.value
+
+  try {
+    renderAllCanvases()
+    await preloadInfografisBackground()
+    previewMode.value = 'infografis'
+    zoomLevel.value = 1
+    await nextTick()
+    // Allow layout/fonts to paint at native scale
+    await new Promise((r) => setTimeout(r, 200))
+
+    const sheets: HTMLElement[] = []
+    const page1El = infoPage1Ref.value?.getSheetEl?.()
+    if (page1El) sheets.push(page1El)
+
+    for (let i = 0; i < tablePages.value.length; i++) {
+      const el = infoTableRefs.value[i]?.getSheetEl?.()
+      if (el) sheets.push(el)
+    }
+
+    if (sheets.length === 0) {
+      throw new Error('Halaman infografis belum siap. Coba buka tab Infografis lalu unduh lagi.')
+    }
+
+    const fileName = await generateInfografisZip({
+      startDateH1ISO: startDateH1ISO.value,
+      dates: tableData.value.dates,
+      sheetElements: sheets,
+    })
+    showToast(`Infografis "${fileName}" berhasil diunduh!`, 'success')
+  } catch (err) {
+    console.error(err)
+    const message = err instanceof Error ? err.message : String(err)
+    showToast(`Terjadi kesalahan saat membuat infografis: ${message}`, 'error')
+  } finally {
+    previewMode.value = prevMode
+    zoomLevel.value = prevZoom
+    infoLoading.value = false
+  }
+}
+
+watch(previewMode, (mode) => {
+  // Export temporarily forces native scale; do not override while downloading.
+  if (infoLoading.value) return
+  if (mode === 'infografis') {
+    pdfZoomLevel.value = zoomLevel.value
+    zoomLevel.value = 0.65
+  } else {
+    zoomLevel.value = pdfZoomLevel.value
+  }
+})
+
 watch(
   [normalizedByDate, preparedFeatures, startDateH1ISO, selectedProvPerCanvas],
   () => scheduleCanvasRedraw(),
@@ -260,6 +377,7 @@ watch(
 
 onMounted(() => {
   if (!isAuthenticated.value) return
+  void preloadInfografisBackground()
   preloadEsriSatelliteTiles(esriTilesCache, () => scheduleCanvasRedraw())
   loadAllBMKGData(false)
 })
@@ -268,53 +386,96 @@ onMounted(() => {
 <template>
   <AuthGate v-if="!isAuthenticated" @authenticated="onAuthenticated" />
 
-  <div v-else class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
+  <div
+    v-else
+    class="flex min-h-screen flex-col bg-[var(--surface-0)] text-[var(--text-primary)] lg:h-dvh lg:overflow-hidden"
+  >
     <ToastStack :toasts="toasts" />
 
     <AppHeader
       :status="status"
       :pdf-loading="pdfLoading"
+      :info-loading="infoLoading"
       @reload="loadAllBMKGData(true)"
       @download="onDownloadPdf"
+      @download-infografis="onDownloadInfografis"
     />
 
-    <main class="flex-1 max-w-[1600px] w-full mx-auto flex flex-col lg:flex-row gap-5 p-4 sm:p-5">
+    <main
+      class="mx-auto flex w-full max-w-[1600px] flex-1 flex-col gap-5 overflow-x-hidden p-4 sm:p-5 lg:min-h-0 lg:flex-row lg:overflow-hidden"
+    >
       <SidebarForm
         v-model:doc-number="docNumber"
         v-model:sign-city="signCity"
         v-model:sign-unit="signUnit"
+        v-model:table-header-color="tableHeaderColor"
+        v-model:table-text-size="tableTextSize"
+        :preview-mode="previewMode"
         :geo-source-label="geoSourceLabel"
         :rob-source-label="robSourceLabel"
         :start-date-h1="startDateH1ISO"
         :normalized-by-date="normalizedByDate"
-        @download="onDownloadPdf"
       />
 
       <section
-        class="flex-1 min-w-0 flex flex-col bg-slate-200/75 rounded-2xl border border-slate-300/80 overflow-hidden"
+        class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-[var(--radius-xl)] border border-[var(--border-subtle)] bg-[var(--surface-elevated)]"
       >
-        <PreviewToolbar v-model:zoom-level="zoomLevel" />
+        <PreviewToolbar
+          v-model:zoom-level="zoomLevel"
+          v-model:preview-mode="previewMode"
+        />
 
         <div
           class="flex-1 overflow-auto p-4 sm:p-8 flex flex-col items-center gap-8"
         >
-          <A4Page1
-            ref="page1Ref"
-            :doc-number="docNumber"
-            :valid-range-text="validRangeText"
-            :map-day-labels="dayHeaders"
-            :zoom-level="zoomLevel"
-            @map-click="onMapClick"
-            @ready="renderAllCanvases"
-          />
-          <A4Page2
-            :day-headers="dayHeaders"
-            :rows="tableData.rows"
-            :empty-message="emptyMessage"
-            :sign-date-text="signDateText"
-            :sign-unit="signUnit"
-            :zoom-level="zoomLevel"
-          />
+          <!-- Keep PDF page 1 mounted so map canvases stay alive -->
+          <div
+            v-show="previewMode === 'pdf'"
+            class="flex flex-col items-center gap-8"
+          >
+            <A4Page1
+              ref="page1Ref"
+              :doc-number="docNumber"
+              :valid-range-text="validRangeText"
+              :map-day-labels="dayHeaders"
+              :zoom-level="zoomLevel"
+              @map-click="onMapClick"
+              @ready="renderAllCanvases"
+            />
+            <A4Page2
+              :day-headers="dayHeaders"
+              :rows="tableData.rows"
+              :empty-message="emptyMessage"
+              :sign-date-text="signDateText"
+              :sign-unit="signUnit"
+              :zoom-level="zoomLevel"
+            />
+          </div>
+
+          <div
+            v-show="previewMode === 'infografis'"
+            class="flex flex-col items-center gap-8"
+          >
+            <InfoPage1
+              ref="infoPage1Ref"
+              :date-range-text="infoDateRangeText"
+              :map-day-labels="dayHeaders"
+              :map-images="mapImages"
+              :zoom-level="zoomLevel"
+            />
+            <InfoPageTable
+              v-for="(chunk, i) in tablePages"
+              :key="`info-table-${i}-${chunk.map((r) => r.prov).join('|')}`"
+              :ref="(el) => setInfoTableRef(el, i)"
+              :date-range-text="infoDateRangeText"
+              :day-headers="dayHeaders"
+              :rows="chunk"
+              :empty-message="emptyMessage"
+              :header-color="tableHeaderColor"
+              :text-size="tableTextSize"
+              :zoom-level="zoomLevel"
+            />
+          </div>
         </div>
       </section>
     </main>

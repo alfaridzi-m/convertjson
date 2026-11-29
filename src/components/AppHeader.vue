@@ -4,18 +4,30 @@ import { LOGO_SRC } from '@/lib/draw-logo'
 defineProps<{
   status: 'idle' | 'loading' | 'ready' | 'error'
   pdfLoading: boolean
+  infoLoading: boolean
 }>()
 
 const emit = defineEmits<{
   reload: []
   download: []
+  downloadInfografis: []
 }>()
 
 const statusClass: Record<string, string> = {
-  idle: 'bg-slate-500/20 text-slate-300 border-slate-400/30',
-  loading: 'bg-amber-500/20 text-amber-300 border-amber-400/30',
-  ready: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/30',
-  error: 'bg-rose-500/20 text-rose-300 border-rose-400/30',
+  idle: 'bg-[color-mix(in_srgb,var(--text-muted)_18%,transparent)] text-[var(--text-muted)] border-[var(--border-subtle)]',
+  loading:
+    'bg-[color-mix(in_srgb,var(--warning)_18%,transparent)] text-[var(--warning)] border-[color-mix(in_srgb,var(--warning)_35%,transparent)]',
+  ready:
+    'bg-[color-mix(in_srgb,var(--success)_18%,transparent)] text-[var(--success)] border-[color-mix(in_srgb,var(--success)_35%,transparent)]',
+  error:
+    'bg-[color-mix(in_srgb,var(--danger)_18%,transparent)] text-[var(--danger)] border-[color-mix(in_srgb,var(--danger)_35%,transparent)]',
+}
+
+const statusDot: Record<string, string> = {
+  idle: 'bg-[var(--text-muted)]',
+  loading: 'bg-[var(--warning)] animate-pulse',
+  ready: 'bg-[var(--success)]',
+  error: 'bg-[var(--danger)]',
 }
 
 const statusLabel: Record<string, string> = {
@@ -27,62 +39,67 @@ const statusLabel: Record<string, string> = {
 </script>
 
 <template>
-  <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30 shadow-md">
-    <div class="max-w-[1600px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+  <header
+    class="sticky top-0 z-30 shrink-0 border-b border-[var(--border-subtle)] bg-[var(--surface-1)] text-[var(--text-primary)]"
+  >
+    <div
+      class="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-3 px-4 py-3"
+    >
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-white/10 p-1.5 flex items-center justify-center border border-white/15">
+        <div
+          class="flex h-10 w-10 items-center justify-center rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--interactive)] p-1.5"
+        >
           <img
             :src="LOGO_SRC"
             alt="Logo BMKG"
-            class="w-full h-full object-contain"
+            class="h-full w-full object-contain"
           />
         </div>
         <div>
-          <div class="flex items-center gap-2">
-            <h1 class="font-bold text-sm sm:text-base tracking-tight">
-              BMKG Maritim • Generator PDF Banjir Pesisir (Rob)
+          <div class="flex flex-wrap items-center gap-2">
+            <h1
+              class="text-sm font-semibold tracking-[var(--tracking-display)] sm:text-base"
+            >
+              BMKG Maritim • Generator PDF &amp; Infografis Banjir Pesisir (Rob)
             </h1>
             <span
-              class="inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-0.5 rounded-full border"
+              class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium"
               :class="statusClass[status]"
             >
               <span
-                class="w-1.5 h-1.5 rounded-full"
-                :class="{
-                  'bg-amber-400 animate-pulse': status === 'loading',
-                  'bg-emerald-400': status === 'ready',
-                  'bg-rose-400': status === 'error',
-                  'bg-slate-400': status === 'idle',
-                }"
+                class="h-1.5 w-1.5 rounded-full"
+                :class="statusDot[status]"
               />
               {{ statusLabel[status] }}
             </span>
           </div>
-          <p class="text-xs text-slate-400 hidden sm:block">
+          <p class="ui-muted mt-0.5 hidden sm:block">
             Konversi otomatis
-            <code class="text-sky-300">banjirrob_combine.json</code> &amp;
-            <code class="text-emerald-300">indonesia-prov.geojson</code> ke Dokumen PDF Resmi
+            <code class="font-mono text-[var(--info)]">banjirrob_combine.json</code>
+            &amp;
+            <code class="font-mono text-[var(--success)]">indonesia-prov.geojson</code>
+            ke PDF resmi &amp; infografis PNG
           </p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2 flex-wrap">
+      <div class="flex flex-wrap items-center gap-2">
         <button
           type="button"
-          class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium border border-slate-700 transition flex items-center gap-1.5 disabled:opacity-60"
+          class="ui-btn ui-btn-secondary text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface-0)] hover:brightness-110 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60 transition-colors motion-reduce:transition-none motion-reduce:transform-none"
           :disabled="status === 'loading'"
           @click="emit('reload')"
         >
           <i
-            class="fa-solid fa-arrows-rotate text-emerald-400"
+            class="fa-solid fa-arrows-rotate text-[var(--success)]"
             :class="{ 'fa-spin': status === 'loading' }"
           />
           <span>Muat Ulang Source BMKG</span>
         </button>
         <button
           type="button"
-          class="px-4 py-2 rounded-lg bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white text-xs sm:text-sm font-semibold shadow-lg shadow-blue-600/25 transition flex items-center gap-2 disabled:opacity-60"
-          :disabled="pdfLoading"
+          class="ui-btn ui-btn-primary text-xs sm:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface-0)] hover:brightness-110 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60 transition-colors motion-reduce:transition-none motion-reduce:transform-none"
+          :disabled="pdfLoading || infoLoading"
           @click="emit('download')"
         >
           <i
@@ -90,6 +107,18 @@ const statusLabel: Record<string, string> = {
             :class="pdfLoading ? 'fa-spinner fa-spin' : 'fa-file-pdf'"
           />
           <span>{{ pdfLoading ? 'Menyusun PDF...' : 'Download PDF' }}</span>
+        </button>
+        <button
+          type="button"
+          class="ui-btn ui-btn-secondary text-xs sm:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface-0)] hover:brightness-110 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60 transition-colors motion-reduce:transition-none motion-reduce:transform-none"
+          :disabled="pdfLoading || infoLoading"
+          @click="emit('downloadInfografis')"
+        >
+          <i
+            class="fa-solid"
+            :class="infoLoading ? 'fa-spinner fa-spin' : 'fa-image'"
+          />
+          <span>{{ infoLoading ? 'Menyusun Infografis...' : 'Download Infografis' }}</span>
         </button>
       </div>
     </div>
