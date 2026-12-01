@@ -59,7 +59,7 @@ defineExpose({
             <div
               class="absolute bottom-2 left-2 z-10 px-1 py-0.5 text-[12px] font-bold text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.85),0_0_1px_rgba(0,0,0,0.9)]"
             >
-              Tanggal H+{{ i + 1 }} — {{ label }}
+              {{ label }}
             </div>
             <img
               v-if="mapImages[i]"

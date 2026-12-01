@@ -129,7 +129,7 @@ export async function generateOfficialPDF(opts: GeneratePdfOptions): Promise<str
     doc.setFontSize(8)
     doc.setTextColor(30, 30, 30)
     doc.text(
-      `Tanggal H+${i + 1} — ${formatIndonesianDate(dates[i], false)}`,
+      formatIndonesianDate(dates[i], false),
       marginX,
       curY,
     )

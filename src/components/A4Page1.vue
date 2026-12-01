@@ -77,7 +77,7 @@ defineExpose({
       <div class="space-y-2.5 mt-2">
         <div>
           <div class="text-[11px] font-bold mb-0.5 text-gray-800">
-            Tanggal H+1 — {{ mapDayLabels[0] }}
+            {{ mapDayLabels[0] }}
           </div>
           <div class="w-full rounded-lg overflow-hidden border border-slate-300 bg-[#05334d]">
             <canvas
@@ -91,7 +91,7 @@ defineExpose({
         </div>
         <div>
           <div class="text-[11px] font-bold mb-0.5 text-gray-800">
-            Tanggal H+2 — {{ mapDayLabels[1] }}
+            {{ mapDayLabels[1] }}
           </div>
           <div class="w-full rounded-lg overflow-hidden border border-slate-300 bg-[#05334d]">
             <canvas
@@ -105,7 +105,7 @@ defineExpose({
         </div>
         <div>
           <div class="text-[11px] font-bold mb-0.5 text-gray-800">
-            Tanggal H+3 — {{ mapDayLabels[2] }}
+            {{ mapDayLabels[2] }}
           </div>
           <div class="w-full rounded-lg overflow-hidden border border-slate-300 bg-[#05334d]">
             <canvas
