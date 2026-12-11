@@ -1,6 +1,7 @@
 export const INFO_WIDTH = 1215
 export const INFO_HEIGHT = 1519
 export const INFO_BG_SRC = '/banjirrob_indonesia.png'
+export const INFO_COVER_SRC = '/Cover-banjirob.png'
 
 /**
  * Empty green date pill already painted on the background (px).
@@ -11,6 +12,18 @@ export const INFO_DATE_PILL = {
   top: 235,
   width: 544,
   height: 68,
+} as const
+
+/**
+ * Cover page date pill — drawn on the open sky below the title (px).
+ * Matches the BMKG green used on content-page date pills.
+ */
+export const INFO_COVER_DATE_PILL = {
+  left: 280,
+  top: 720,
+  width: 655,
+  height: 72,
+  background: '#78C042',
 } as const
 
 /** Content box between the date pill and the baked-in footer (px). */

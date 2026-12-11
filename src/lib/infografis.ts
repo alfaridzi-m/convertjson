@@ -1,7 +1,12 @@
 import { toPng } from 'html-to-image'
 import JSZip from 'jszip'
 import { formatIndonesianDate } from './dates'
-import { INFO_BG_SRC, INFO_HEIGHT, INFO_WIDTH } from './infografis-constants'
+import {
+  INFO_BG_SRC,
+  INFO_COVER_SRC,
+  INFO_HEIGHT,
+  INFO_WIDTH,
+} from './infografis-constants'
 
 export interface GenerateInfografisOptions {
   startDateH1ISO: string
@@ -36,13 +41,20 @@ async function waitForSheetAssets(el: HTMLElement): Promise<void> {
   await new Promise((r) => requestAnimationFrame(() => r(null)))
 }
 
-export function preloadInfografisBackground(): Promise<void> {
+function preloadImage(src: string): Promise<void> {
   return new Promise((resolve) => {
     const img = new Image()
     img.onload = () => resolve()
     img.onerror = () => resolve()
-    img.src = INFO_BG_SRC
+    img.src = src
   })
+}
+
+export function preloadInfografisBackground(): Promise<void> {
+  return Promise.all([
+    preloadImage(INFO_BG_SRC),
+    preloadImage(INFO_COVER_SRC),
+  ]).then(() => undefined)
 }
 
 async function captureSheet(el: HTMLElement): Promise<string> {

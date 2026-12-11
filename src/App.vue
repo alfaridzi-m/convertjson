@@ -6,6 +6,7 @@ import SidebarForm from '@/components/SidebarForm.vue'
 import PreviewToolbar from '@/components/PreviewToolbar.vue'
 import A4Page1 from '@/components/A4Page1.vue'
 import A4Page2 from '@/components/A4Page2.vue'
+import InfoPageCover from '@/components/InfoPageCover.vue'
 import InfoPage1 from '@/components/InfoPage1.vue'
 import InfoPageTable from '@/components/InfoPageTable.vue'
 import InfoPageLast from '@/components/InfoPageLast.vue'
@@ -92,6 +93,7 @@ const mapImages = ref<[string | null, string | null, string | null]>([
 ])
 
 const page1Ref = ref<InstanceType<typeof A4Page1> | null>(null)
+const infoPageCoverRef = ref<InstanceType<typeof InfoPageCover> | null>(null)
 const infoPage1Ref = ref<InstanceType<typeof InfoPage1> | null>(null)
 const infoTableRefs = ref<(InstanceType<typeof InfoPageTable> | null)[]>([])
 const infoPageLastRef = ref<InstanceType<typeof InfoPageLast> | null>(null)
@@ -333,6 +335,8 @@ async function onDownloadInfografis() {
     await new Promise((r) => setTimeout(r, 200))
 
     const sheets: HTMLElement[] = []
+    const coverEl = infoPageCoverRef.value?.getSheetEl?.()
+    if (coverEl) sheets.push(coverEl)
     const page1El = infoPage1Ref.value?.getSheetEl?.()
     if (page1El) sheets.push(page1El)
 
@@ -464,6 +468,11 @@ onMounted(() => {
             v-show="previewMode === 'infografis'"
             class="flex flex-col items-center gap-8"
           >
+            <InfoPageCover
+              ref="infoPageCoverRef"
+              :date-range-text="infoDateRangeText"
+              :zoom-level="zoomLevel"
+            />
             <InfoPage1
               ref="infoPage1Ref"
               :date-range-text="infoDateRangeText"
