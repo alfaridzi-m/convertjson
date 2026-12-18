@@ -37,7 +37,17 @@ export const INFO_CONTENT_PAD_X = 48
 export const DEFAULT_TABLE_HEADER_COLOR = '#C45C26'
 export const DEFAULT_TABLE_PROVINCE_TEXT_COLOR = '#C45C26'
 export const DEFAULT_TABLE_DISTRICT_TEXT_COLOR = '#334155'
-export const DEFAULT_TABLE_TEXT_SIZE = 12
-export const TABLE_TEXT_SIZES = [11, 12, 13, 14] as const
+export const DEFAULT_TABLE_HEADER_TEXT_SIZE = 13
+export const DEFAULT_TABLE_PROVINCE_TEXT_SIZE = 12
+export const DEFAULT_TABLE_KABUPATEN_TEXT_SIZE = 12
+export const DEFAULT_TABLE_KECAMATAN_TEXT_SIZE = 12
+export const TABLE_TEXT_SIZES = [9, 10, 11, 12, 13, 14, 15, 16] as const
 
 export type TableTextSize = (typeof TABLE_TEXT_SIZES)[number]
+
+export interface TableTextSizes {
+  header: number
+  province: number
+  kabupaten: number
+  kecamatan: number
+}

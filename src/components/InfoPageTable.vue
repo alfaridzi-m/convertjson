@@ -18,7 +18,10 @@ const props = defineProps<{
   headerColor: string
   provinceTextColor: string
   districtTextColor: string
-  textSize: number
+  headerTextSize: number
+  provinceTextSize: number
+  kabupatenTextSize: number
+  kecamatanTextSize: number
   zoomLevel: number
 }>()
 
@@ -64,13 +67,16 @@ defineExpose({
         >
           <table
             class="info-table w-full border-collapse"
-            :style="{ fontSize: `${textSize}px`, lineHeight: 1.45 }"
+            :style="{ lineHeight: 1.45 }"
           >
             <thead>
               <tr>
                 <th
                   class="w-[16%] text-left font-bold text-white px-3 py-2.5"
-                  :style="{ backgroundColor: accentColor }"
+                  :style="{
+                    backgroundColor: accentColor,
+                    fontSize: `${headerTextSize}px`,
+                  }"
                 >
                   Provinsi
                 </th>
@@ -78,7 +84,10 @@ defineExpose({
                   v-for="(h, i) in dayHeaders"
                   :key="i"
                   class="w-[28%] text-left font-bold text-white px-3 py-2.5"
-                  :style="{ backgroundColor: accentColor }"
+                  :style="{
+                    backgroundColor: accentColor,
+                    fontSize: `${headerTextSize}px`,
+                  }"
                 >
                   {{ h }}
                 </th>
@@ -89,6 +98,7 @@ defineExpose({
                 <td
                   colspan="4"
                   class="text-center py-8 text-slate-500 italic px-3"
+                  :style="{ fontSize: `${kecamatanTextSize}px` }"
                 >
                   {{ emptyMessage }}
                 </td>
@@ -101,7 +111,10 @@ defineExpose({
                 <td class="align-top px-3 py-2.5 bg-white/80">
                   <span
                     class="font-bold underline underline-offset-[3px]"
-                    :style="{ color: provinceTextColor }"
+                    :style="{
+                      color: provinceTextColor,
+                      fontSize: `${provinceTextSize}px`,
+                    }"
                   >
                     {{ row.prov }}
                   </span>
@@ -119,12 +132,20 @@ defineExpose({
                       class="mb-1.5 last:mb-0"
                     >
                       <template v-if="line.includes(':')">
-                        <strong class="font-bold">{{
-                          line.slice(0, line.indexOf(':') + 1)
-                        }}</strong
-                        >{{ line.slice(line.indexOf(':') + 1) }}
+                        <strong
+                          class="font-bold"
+                          :style="{ fontSize: `${kabupatenTextSize}px` }"
+                          >{{ line.slice(0, line.indexOf(':') + 1) }}</strong
+                        ><span
+                          :style="{ fontSize: `${kecamatanTextSize}px` }"
+                          >{{ line.slice(line.indexOf(':') + 1) }}</span
+                        >
                       </template>
-                      <template v-else>{{ line }}</template>
+                      <template v-else>
+                        <span :style="{ fontSize: `${kecamatanTextSize}px` }">{{
+                          line
+                        }}</span>
+                      </template>
                     </div>
                   </template>
                 </td>

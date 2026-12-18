@@ -2,10 +2,11 @@ import {
   INFO_CONTENT_H,
   INFO_CONTENT_PAD_X,
   INFO_WIDTH,
+  type TableTextSizes,
 } from './infografis-constants'
 import type { TableRow } from './types'
 
-const TABLE_HEADER_H = 42
+const TABLE_HEADER_BASE_H = 28
 const ROW_PAD_Y = 18
 const CELL_GAP = 4
 const PROV_COL_RATIO = 0.16
@@ -19,29 +20,51 @@ function approxWrapLines(text: string, fontSize: number, maxWidth: number): numb
   return Math.max(1, Math.ceil(text.length / charsPerLine))
 }
 
-function estimateCellLines(lines: string[], fontSize: number, colWidth: number): number {
+/**
+ * Estimate wrapped lines for a cell that mixes kabupaten (bold prefix) and
+ * kecamatan (rest). Uses the larger of the two sizes for wrap width so we
+ * don't under-count when one part is larger.
+ */
+function estimateCellLines(
+  lines: string[],
+  kabupatenSize: number,
+  kecamatanSize: number,
+  colWidth: number,
+): number {
   if (!lines || lines.length === 0) return 1
+  const wrapSize = Math.max(kabupatenSize, kecamatanSize)
   let total = 0
   for (const line of lines) {
-    total += approxWrapLines(line, fontSize, colWidth - 16)
+    total += approxWrapLines(line, wrapSize, colWidth - 16)
   }
   return Math.max(1, total)
 }
 
-export function estimateRowHeight(row: TableRow, textSize: number): number {
+export function estimateRowHeight(row: TableRow, sizes: TableTextSizes): number {
   const innerW = INFO_WIDTH - INFO_CONTENT_PAD_X * 2
   const provW = innerW * PROV_COL_RATIO
   const dayW = innerW * DAY_COL_RATIO
 
-  const provLines = approxWrapLines(row.prov, textSize, provW - 16)
-  let maxLines = Math.max(provLines, 1)
+  const provLines = approxWrapLines(row.prov, sizes.province, provW - 16)
+  let maxCellLines = 1
 
   for (const cell of row.cells) {
-    maxLines = Math.max(maxLines, estimateCellLines(cell, textSize, dayW))
+    maxCellLines = Math.max(
+      maxCellLines,
+      estimateCellLines(cell, sizes.kabupaten, sizes.kecamatan, dayW),
+    )
   }
 
-  const lineH = textSize * 1.45
-  return ROW_PAD_Y + maxLines * lineH + (maxLines - 1) * CELL_GAP * 0.25
+  const provBlockH = provLines * sizes.province * 1.45
+  const cellLineH = Math.max(sizes.kabupaten, sizes.kecamatan) * 1.45
+  const cellBlockH =
+    maxCellLines * cellLineH + (maxCellLines - 1) * CELL_GAP * 0.25
+
+  return ROW_PAD_Y + Math.max(provBlockH, cellBlockH)
+}
+
+function estimateHeaderHeight(headerSize: number): number {
+  return TABLE_HEADER_BASE_H + headerSize * 1.05
 }
 
 /**
@@ -50,17 +73,27 @@ export function estimateRowHeight(row: TableRow, textSize: number): number {
  */
 export function paginateTableRows(
   rows: TableRow[],
-  textSize: number,
+  sizes: TableTextSizes | number,
 ): TableRow[][] {
   if (rows.length === 0) return [[]]
 
-  const usable = INFO_CONTENT_H - TABLE_HEADER_H - 8
+  const resolved: TableTextSizes =
+    typeof sizes === 'number'
+      ? {
+          header: sizes,
+          province: sizes,
+          kabupaten: sizes,
+          kecamatan: sizes,
+        }
+      : sizes
+
+  const usable = INFO_CONTENT_H - estimateHeaderHeight(resolved.header) - 8
   const pages: TableRow[][] = []
   let current: TableRow[] = []
   let used = 0
 
   for (const row of rows) {
-    const h = estimateRowHeight(row, textSize)
+    const h = estimateRowHeight(row, resolved)
     if (current.length > 0 && used + h > usable) {
       pages.push(current)
       current = []

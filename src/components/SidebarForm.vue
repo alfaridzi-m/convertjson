@@ -10,7 +10,10 @@ const signUnit = defineModel<string>('signUnit', { required: true })
 const tableHeaderColor = defineModel<string>('tableHeaderColor', { required: true })
 const tableProvinceTextColor = defineModel<string>('tableProvinceTextColor', { required: true })
 const tableDistrictTextColor = defineModel<string>('tableDistrictTextColor', { required: true })
-const tableTextSize = defineModel<number>('tableTextSize', { required: true })
+const tableHeaderTextSize = defineModel<number>('tableHeaderTextSize', { required: true })
+const tableProvinceTextSize = defineModel<number>('tableProvinceTextSize', { required: true })
+const tableKabupatenTextSize = defineModel<number>('tableKabupatenTextSize', { required: true })
+const tableKecamatanTextSize = defineModel<number>('tableKecamatanTextSize', { required: true })
 
 const props = defineProps<{
   previewMode: 'pdf' | 'infografis'
@@ -99,7 +102,7 @@ function onColorTextFor(e: Event, setter: (value: string) => void) {
           Gaya Tabel Infografis
         </h2>
         <p class="ui-muted mt-1">
-          Warna header/teks dan ukuran tabel halaman 2+ (pratinjau &amp; export).
+          Warna dan ukuran teks per bagian tabel (pratinjau &amp; export).
         </p>
       </div>
 
@@ -215,17 +218,60 @@ function onColorTextFor(e: Event, setter: (value: string) => void) {
           </div>
         </div>
 
-        <div>
-          <label for="inputTextSize" class="ui-label">Ukuran Teks Tabel</label>
-          <select
-            id="inputTextSize"
-            v-model.number="tableTextSize"
-            class="ui-input focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface-0)] hover:border-[var(--text-muted)] active:border-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-60 transition-colors motion-reduce:transition-none motion-reduce:transform-none"
-          >
-            <option v-for="sz in TABLE_TEXT_SIZES" :key="sz" :value="sz">
-              {{ sz }} px
-            </option>
-          </select>
+        <div class="space-y-2 border-t border-[var(--border-subtle)] pt-3">
+          <div class="text-xs font-semibold text-[var(--text-muted)]">
+            Ukuran Teks (per bagian)
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="inputHeaderTextSize" class="ui-label">Header Tabel</label>
+              <select
+                id="inputHeaderTextSize"
+                v-model.number="tableHeaderTextSize"
+                class="ui-input focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface-0)] hover:border-[var(--text-muted)] active:border-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-60 transition-colors motion-reduce:transition-none motion-reduce:transform-none"
+              >
+                <option v-for="sz in TABLE_TEXT_SIZES" :key="`h-${sz}`" :value="sz">
+                  {{ sz }} px
+                </option>
+              </select>
+            </div>
+            <div>
+              <label for="inputProvinceTextSize" class="ui-label">Nama Provinsi</label>
+              <select
+                id="inputProvinceTextSize"
+                v-model.number="tableProvinceTextSize"
+                class="ui-input focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface-0)] hover:border-[var(--text-muted)] active:border-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-60 transition-colors motion-reduce:transition-none motion-reduce:transform-none"
+              >
+                <option v-for="sz in TABLE_TEXT_SIZES" :key="`p-${sz}`" :value="sz">
+                  {{ sz }} px
+                </option>
+              </select>
+            </div>
+            <div>
+              <label for="inputKabupatenTextSize" class="ui-label">Kabupaten</label>
+              <select
+                id="inputKabupatenTextSize"
+                v-model.number="tableKabupatenTextSize"
+                class="ui-input focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface-0)] hover:border-[var(--text-muted)] active:border-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-60 transition-colors motion-reduce:transition-none motion-reduce:transform-none"
+              >
+                <option v-for="sz in TABLE_TEXT_SIZES" :key="`kb-${sz}`" :value="sz">
+                  {{ sz }} px
+                </option>
+              </select>
+            </div>
+            <div>
+              <label for="inputKecamatanTextSize" class="ui-label">Kecamatan</label>
+              <select
+                id="inputKecamatanTextSize"
+                v-model.number="tableKecamatanTextSize"
+                class="ui-input focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface-0)] hover:border-[var(--text-muted)] active:border-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-60 transition-colors motion-reduce:transition-none motion-reduce:transform-none"
+              >
+                <option v-for="sz in TABLE_TEXT_SIZES" :key="`kc-${sz}`" :value="sz">
+                  {{ sz }} px
+                </option>
+              </select>
+            </div>
+          </div>
         </div>
       </div>
     </section>

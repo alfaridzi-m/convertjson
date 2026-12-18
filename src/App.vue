@@ -23,7 +23,10 @@ import {
   DEFAULT_TABLE_HEADER_COLOR,
   DEFAULT_TABLE_DISTRICT_TEXT_COLOR,
   DEFAULT_TABLE_PROVINCE_TEXT_COLOR,
-  DEFAULT_TABLE_TEXT_SIZE,
+  DEFAULT_TABLE_HEADER_TEXT_SIZE,
+  DEFAULT_TABLE_PROVINCE_TEXT_SIZE,
+  DEFAULT_TABLE_KABUPATEN_TEXT_SIZE,
+  DEFAULT_TABLE_KECAMATAN_TEXT_SIZE,
 } from '@/lib/infografis-constants'
 import {
   formatInfografisDateRange,
@@ -70,7 +73,17 @@ const status = ref<'idle' | 'loading' | 'ready' | 'error'>('idle')
 const tableHeaderColor = ref(DEFAULT_TABLE_HEADER_COLOR)
 const tableProvinceTextColor = ref(DEFAULT_TABLE_PROVINCE_TEXT_COLOR)
 const tableDistrictTextColor = ref(DEFAULT_TABLE_DISTRICT_TEXT_COLOR)
-const tableTextSize = ref(DEFAULT_TABLE_TEXT_SIZE)
+const tableHeaderTextSize = ref(DEFAULT_TABLE_HEADER_TEXT_SIZE)
+const tableProvinceTextSize = ref(DEFAULT_TABLE_PROVINCE_TEXT_SIZE)
+const tableKabupatenTextSize = ref(DEFAULT_TABLE_KABUPATEN_TEXT_SIZE)
+const tableKecamatanTextSize = ref(DEFAULT_TABLE_KECAMATAN_TEXT_SIZE)
+
+const tableTextSizes = computed(() => ({
+  header: tableHeaderTextSize.value,
+  province: tableProvinceTextSize.value,
+  kabupaten: tableKabupatenTextSize.value,
+  kecamatan: tableKecamatanTextSize.value,
+}))
 
 const geoSourceLabel = ref('Mengambil data...')
 const robSourceLabel = ref('Mengambil data...')
@@ -105,7 +118,7 @@ const tableData = computed(() =>
 )
 
 const tablePages = computed(() =>
-  paginateTableRows(tableData.value.rows, tableTextSize.value),
+  paginateTableRows(tableData.value.rows, tableTextSizes.value),
 )
 
 const validRangeText = computed(() => {
@@ -421,7 +434,10 @@ onMounted(() => {
         v-model:table-header-color="tableHeaderColor"
         v-model:table-province-text-color="tableProvinceTextColor"
         v-model:table-district-text-color="tableDistrictTextColor"
-        v-model:table-text-size="tableTextSize"
+        v-model:table-header-text-size="tableHeaderTextSize"
+        v-model:table-province-text-size="tableProvinceTextSize"
+        v-model:table-kabupaten-text-size="tableKabupatenTextSize"
+        v-model:table-kecamatan-text-size="tableKecamatanTextSize"
         :preview-mode="previewMode"
         :geo-source-label="geoSourceLabel"
         :rob-source-label="robSourceLabel"
@@ -491,7 +507,10 @@ onMounted(() => {
               :header-color="tableHeaderColor"
               :province-text-color="tableProvinceTextColor"
               :district-text-color="tableDistrictTextColor"
-              :text-size="tableTextSize"
+              :header-text-size="tableHeaderTextSize"
+              :province-text-size="tableProvinceTextSize"
+              :kabupaten-text-size="tableKabupatenTextSize"
+              :kecamatan-text-size="tableKecamatanTextSize"
               :zoom-level="zoomLevel"
             />
             <InfoPageLast
