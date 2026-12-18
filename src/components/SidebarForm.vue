@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { formatIndonesianDate, getThreeDatesISO } from '@/lib/dates'
-import { TABLE_TEXT_SIZES } from '@/lib/infografis-constants'
+import {
+  MIN_TABLE_TEXT_SIZE,
+  clampTableTextSize,
+} from '@/lib/infografis-constants'
 import type { NormalizedByDate } from '@/lib/types'
 import { computed } from 'vue'
 
@@ -41,6 +44,14 @@ function onColorTextFor(e: Event, setter: (value: string) => void) {
   if (/^#[0-9A-Fa-f]{6}$/.test(val)) {
     setter(val.toUpperCase())
   }
+}
+
+function onTextSizeInput(
+  e: Event,
+  setter: (value: number) => void,
+) {
+  const raw = (e.target as HTMLInputElement).valueAsNumber
+  setter(clampTableTextSize(raw))
 }
 </script>
 
@@ -220,56 +231,64 @@ function onColorTextFor(e: Event, setter: (value: string) => void) {
 
         <div class="space-y-2 border-t border-[var(--border-subtle)] pt-3">
           <div class="text-xs font-semibold text-[var(--text-muted)]">
-            Ukuran Teks (per bagian)
+            Ukuran Teks (px, min {{ MIN_TABLE_TEXT_SIZE }})
           </div>
           <div class="grid grid-cols-2 gap-2">
             <div>
               <label for="inputHeaderTextSize" class="ui-label">Header Tabel</label>
-              <select
+              <input
                 id="inputHeaderTextSize"
-                v-model.number="tableHeaderTextSize"
-                class="ui-input focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface-0)] hover:border-[var(--text-muted)] active:border-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-60 transition-colors motion-reduce:transition-none motion-reduce:transform-none"
-              >
-                <option v-for="sz in TABLE_TEXT_SIZES" :key="`h-${sz}`" :value="sz">
-                  {{ sz }} px
-                </option>
-              </select>
+                type="number"
+                :min="MIN_TABLE_TEXT_SIZE"
+                step="1"
+                :value="tableHeaderTextSize"
+                inputmode="numeric"
+                class="ui-input tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface-0)] hover:border-[var(--text-muted)] active:border-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-60 transition-colors motion-reduce:transition-none motion-reduce:transform-none"
+                @change="(e) => onTextSizeInput(e, (v) => (tableHeaderTextSize = v))"
+                @blur="(e) => onTextSizeInput(e, (v) => (tableHeaderTextSize = v))"
+              />
             </div>
             <div>
               <label for="inputProvinceTextSize" class="ui-label">Nama Provinsi</label>
-              <select
+              <input
                 id="inputProvinceTextSize"
-                v-model.number="tableProvinceTextSize"
-                class="ui-input focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface-0)] hover:border-[var(--text-muted)] active:border-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-60 transition-colors motion-reduce:transition-none motion-reduce:transform-none"
-              >
-                <option v-for="sz in TABLE_TEXT_SIZES" :key="`p-${sz}`" :value="sz">
-                  {{ sz }} px
-                </option>
-              </select>
+                type="number"
+                :min="MIN_TABLE_TEXT_SIZE"
+                step="1"
+                :value="tableProvinceTextSize"
+                inputmode="numeric"
+                class="ui-input tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface-0)] hover:border-[var(--text-muted)] active:border-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-60 transition-colors motion-reduce:transition-none motion-reduce:transform-none"
+                @change="(e) => onTextSizeInput(e, (v) => (tableProvinceTextSize = v))"
+                @blur="(e) => onTextSizeInput(e, (v) => (tableProvinceTextSize = v))"
+              />
             </div>
             <div>
               <label for="inputKabupatenTextSize" class="ui-label">Kabupaten</label>
-              <select
+              <input
                 id="inputKabupatenTextSize"
-                v-model.number="tableKabupatenTextSize"
-                class="ui-input focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface-0)] hover:border-[var(--text-muted)] active:border-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-60 transition-colors motion-reduce:transition-none motion-reduce:transform-none"
-              >
-                <option v-for="sz in TABLE_TEXT_SIZES" :key="`kb-${sz}`" :value="sz">
-                  {{ sz }} px
-                </option>
-              </select>
+                type="number"
+                :min="MIN_TABLE_TEXT_SIZE"
+                step="1"
+                :value="tableKabupatenTextSize"
+                inputmode="numeric"
+                class="ui-input tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface-0)] hover:border-[var(--text-muted)] active:border-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-60 transition-colors motion-reduce:transition-none motion-reduce:transform-none"
+                @change="(e) => onTextSizeInput(e, (v) => (tableKabupatenTextSize = v))"
+                @blur="(e) => onTextSizeInput(e, (v) => (tableKabupatenTextSize = v))"
+              />
             </div>
             <div>
               <label for="inputKecamatanTextSize" class="ui-label">Kecamatan</label>
-              <select
+              <input
                 id="inputKecamatanTextSize"
-                v-model.number="tableKecamatanTextSize"
-                class="ui-input focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface-0)] hover:border-[var(--text-muted)] active:border-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-60 transition-colors motion-reduce:transition-none motion-reduce:transform-none"
-              >
-                <option v-for="sz in TABLE_TEXT_SIZES" :key="`kc-${sz}`" :value="sz">
-                  {{ sz }} px
-                </option>
-              </select>
+                type="number"
+                :min="MIN_TABLE_TEXT_SIZE"
+                step="1"
+                :value="tableKecamatanTextSize"
+                inputmode="numeric"
+                class="ui-input tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface-0)] hover:border-[var(--text-muted)] active:border-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-60 transition-colors motion-reduce:transition-none motion-reduce:transform-none"
+                @change="(e) => onTextSizeInput(e, (v) => (tableKecamatanTextSize = v))"
+                @blur="(e) => onTextSizeInput(e, (v) => (tableKecamatanTextSize = v))"
+              />
             </div>
           </div>
         </div>

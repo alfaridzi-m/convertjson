@@ -27,6 +27,7 @@ import {
   DEFAULT_TABLE_PROVINCE_TEXT_SIZE,
   DEFAULT_TABLE_KABUPATEN_TEXT_SIZE,
   DEFAULT_TABLE_KECAMATAN_TEXT_SIZE,
+  clampTableTextSize,
 } from '@/lib/infografis-constants'
 import {
   formatInfografisDateRange,
@@ -79,10 +80,10 @@ const tableKabupatenTextSize = ref(DEFAULT_TABLE_KABUPATEN_TEXT_SIZE)
 const tableKecamatanTextSize = ref(DEFAULT_TABLE_KECAMATAN_TEXT_SIZE)
 
 const tableTextSizes = computed(() => ({
-  header: tableHeaderTextSize.value,
-  province: tableProvinceTextSize.value,
-  kabupaten: tableKabupatenTextSize.value,
-  kecamatan: tableKecamatanTextSize.value,
+  header: clampTableTextSize(tableHeaderTextSize.value),
+  province: clampTableTextSize(tableProvinceTextSize.value),
+  kabupaten: clampTableTextSize(tableKabupatenTextSize.value),
+  kecamatan: clampTableTextSize(tableKecamatanTextSize.value),
 }))
 
 const geoSourceLabel = ref('Mengambil data...')
@@ -507,10 +508,10 @@ onMounted(() => {
               :header-color="tableHeaderColor"
               :province-text-color="tableProvinceTextColor"
               :district-text-color="tableDistrictTextColor"
-              :header-text-size="tableHeaderTextSize"
-              :province-text-size="tableProvinceTextSize"
-              :kabupaten-text-size="tableKabupatenTextSize"
-              :kecamatan-text-size="tableKecamatanTextSize"
+              :header-text-size="tableTextSizes.header"
+              :province-text-size="tableTextSizes.province"
+              :kabupaten-text-size="tableTextSizes.kabupaten"
+              :kecamatan-text-size="tableTextSizes.kecamatan"
               :zoom-level="zoomLevel"
             />
             <InfoPageLast
