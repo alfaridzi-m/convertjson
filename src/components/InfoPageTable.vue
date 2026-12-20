@@ -104,8 +104,8 @@ defineExpose({
                 </td>
               </tr>
               <tr
-                v-for="row in rows"
-                :key="row.prov"
+                v-for="(row, ri) in rows"
+                :key="`${row.prov}-${ri}`"
                 class="border-t border-slate-200/90"
               >
                 <td class="align-top px-3 py-2.5 bg-white/80">

@@ -14,6 +14,7 @@ export interface GeneratePdfOptions {
   startDateH1ISO: string
   normalizedByDate: NormalizedByDate
   mapCanvases: (HTMLCanvasElement | null)[]
+  headerLang: 'en' | 'id'
 }
 
 export async function generateOfficialPDF(opts: GeneratePdfOptions): Promise<string> {
@@ -25,6 +26,7 @@ export async function generateOfficialPDF(opts: GeneratePdfOptions): Promise<str
     startDateH1ISO,
     normalizedByDate,
     mapCanvases,
+    headerLang,
   } = opts
 
   const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' })
@@ -54,18 +56,28 @@ export async function generateOfficialPDF(opts: GeneratePdfOptions): Promise<str
   doc.setFont('helvetica', 'bold')
   doc.setFontSize(16.1)
   doc.setTextColor(0, 0, 0)
-  doc.text(
-    'THE AGENCY FOR METEOROLOGY, CLIMATOLOGY, AND',
-    textCenterX,
-    9.0,
-    { align: 'center' },
-  )
-  doc.text(
-    'GEOPHYSICS OF THE REPUBLIC OF INDONESIA (BMKG)',
-    textCenterX,
-    16.4,
-    { align: 'center' },
-  )
+  if (headerLang === 'id') {
+    // Center the one-line Indonesian title in the same band as the two English lines
+    doc.text(
+      'BADAN METEOROLOGI, KLIMATOLOGI, DAN GEOFISIKA',
+      textCenterX,
+      12.7,
+      { align: 'center' },
+    )
+  } else {
+    doc.text(
+      'THE AGENCY FOR METEOROLOGY, CLIMATOLOGY, AND',
+      textCenterX,
+      9.0,
+      { align: 'center' },
+    )
+    doc.text(
+      'GEOPHYSICS OF THE REPUBLIC OF INDONESIA (BMKG)',
+      textCenterX,
+      16.4,
+      { align: 'center' },
+    )
+  }
 
   doc.setFont('helvetica', 'normal')
   doc.setFontSize(10.1)

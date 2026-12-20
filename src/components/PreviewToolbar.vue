@@ -3,6 +3,9 @@ const zoomLevel = defineModel<number>('zoomLevel', { required: true })
 const previewMode = defineModel<'pdf' | 'infografis'>('previewMode', {
   required: true,
 })
+const pdfHeaderLang = defineModel<'en' | 'id'>('pdfHeaderLang', {
+  required: true,
+})
 
 const zooms = [0.65, 0.85, 1]
 </script>
@@ -56,6 +59,30 @@ const zooms = [0.65, 0.85, 1]
 
     <div class="flex items-center gap-1.5">
       <template v-if="previewMode === 'pdf'">
+        <div
+          class="inline-flex overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-subtle)]"
+          role="group"
+          aria-label="Bahasa kop surat PDF"
+        >
+          <button
+            type="button"
+            class="ui-btn rounded-none px-2.5 py-1 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface-0)] hover:brightness-110 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60 transition-colors motion-reduce:transition-none motion-reduce:transform-none"
+            :class="pdfHeaderLang === 'en' ? 'ui-btn-primary' : 'ui-btn-secondary'"
+            :aria-pressed="pdfHeaderLang === 'en'"
+            @click="pdfHeaderLang = 'en'"
+          >
+            EN
+          </button>
+          <button
+            type="button"
+            class="ui-btn rounded-none border-l border-[var(--border-subtle)] px-2.5 py-1 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface-0)] hover:brightness-110 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60 transition-colors motion-reduce:transition-none motion-reduce:transform-none"
+            :class="pdfHeaderLang === 'id' ? 'ui-btn-primary' : 'ui-btn-secondary'"
+            :aria-pressed="pdfHeaderLang === 'id'"
+            @click="pdfHeaderLang = 'id'"
+          >
+            ID
+          </button>
+        </div>
         <button
           v-for="z in zooms"
           :key="z"

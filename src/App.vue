@@ -67,6 +67,7 @@ const signUnit = ref('Direktorat Meteorologi Maritim')
 const zoomLevel = ref(1)
 const pdfZoomLevel = ref(1)
 const previewMode = ref<'pdf' | 'infografis'>('pdf')
+const pdfHeaderLang = ref<'en' | 'id'>('en')
 const pdfLoading = ref(false)
 const infoLoading = ref(false)
 const status = ref<'idle' | 'loading' | 'ready' | 'error'>('idle')
@@ -321,6 +322,7 @@ async function onDownloadPdf() {
       startDateH1ISO: startDateH1ISO.value,
       normalizedByDate: normalizedByDate.value,
       mapCanvases: page1Ref.value?.getMapCanvases?.() || [],
+      headerLang: pdfHeaderLang.value,
     })
     showToast(`PDF "${fileName}" berhasil dibuat dan diunduh!`, 'success')
   } catch (err) {
@@ -452,6 +454,7 @@ onMounted(() => {
         <PreviewToolbar
           v-model:zoom-level="zoomLevel"
           v-model:preview-mode="previewMode"
+          v-model:pdf-header-lang="pdfHeaderLang"
         />
 
         <div
@@ -468,6 +471,7 @@ onMounted(() => {
               :valid-range-text="validRangeText"
               :map-day-labels="dayHeaders"
               :zoom-level="zoomLevel"
+              :header-lang="pdfHeaderLang"
               @map-click="onMapClick"
               @ready="renderAllCanvases"
             />

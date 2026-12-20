@@ -7,6 +7,7 @@ defineProps<{
   validRangeText: string
   mapDayLabels: [string, string, string]
   zoomLevel: number
+  headerLang: 'en' | 'id'
 }>()
 
 const emit = defineEmits<{
@@ -46,9 +47,14 @@ defineExpose({
       <div class="kop-surat">
         <img :src="LOGO_SRC" alt="Logo BMKG" class="kop-logo" />
         <div class="kop-copy">
-          <p class="kop-title">
-            THE AGENCY FOR METEOROLOGY, CLIMATOLOGY, AND<br />
-            GEOPHYSICS OF THE REPUBLIC OF INDONESIA (BMKG)
+          <p class="kop-title" :class="{ 'is-id': headerLang === 'id' }">
+            <template v-if="headerLang === 'id'">
+              BADAN METEOROLOGI, KLIMATOLOGI, DAN GEOFISIKA
+            </template>
+            <template v-else>
+              THE AGENCY FOR METEOROLOGY, CLIMATOLOGY, AND<br />
+              GEOPHYSICS OF THE REPUBLIC OF INDONESIA (BMKG)
+            </template>
           </p>
           <p class="kop-addr">
             Jl. Angkasa I No. 2, Jakarta 10610 Telp : (021) 4246321 Fax : (021) 4246703

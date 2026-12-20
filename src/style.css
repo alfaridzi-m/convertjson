@@ -201,6 +201,13 @@ body {
   letter-spacing: 0.15px;
 }
 
+.kop-title.is-id {
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .kop-addr {
   margin: 8px 0 0;
   font-size: 13.5px;
