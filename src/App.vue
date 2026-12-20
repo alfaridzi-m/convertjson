@@ -18,6 +18,13 @@ import {
   getThreeDatesISO,
   toISODate,
 } from '@/lib/dates'
+import {
+  DOC_STRINGS,
+  buildValidRangeText,
+  formatDocDate,
+  resolveSignUnit,
+  type DocLang,
+} from '@/lib/i18n'
 import { fetchBanjirRob, fetchGeoJson } from '@/lib/fetch-bmkg'
 import {
   DEFAULT_TABLE_HEADER_COLOR,
@@ -67,7 +74,7 @@ const signUnit = ref('Direktorat Meteorologi Maritim')
 const zoomLevel = ref(1)
 const pdfZoomLevel = ref(1)
 const previewMode = ref<'pdf' | 'infografis'>('pdf')
-const pdfHeaderLang = ref<'en' | 'id'>('en')
+const pdfLang = ref<DocLang>('en')
 const pdfLoading = ref(false)
 const infoLoading = ref(false)
 const status = ref<'idle' | 'loading' | 'ready' | 'error'>('idle')
@@ -123,10 +130,18 @@ const tablePages = computed(() =>
   paginateTableRows(tableData.value.rows, tableTextSizes.value),
 )
 
-const validRangeText = computed(() => {
-  const { dates } = tableData.value
-  return `Berlaku Tanggal ${formatIndonesianDate(dates[0], false)} - ${formatIndonesianDate(dates[2], false)}`
-})
+const validRangeText = computed(() =>
+  buildValidRangeText(tableData.value.dates, pdfLang.value),
+)
+
+const pdfDayHeaders = computed(
+  () =>
+    tableData.value.dates.map((d) => formatDocDate(d, pdfLang.value)) as [
+      string,
+      string,
+      string,
+    ],
+)
 
 const dayHeaders = computed(
   () =>
@@ -146,10 +161,22 @@ const emptyMessage = computed(() => {
   return `Tidak terdapat wilayah potensi banjir pesisir (rob) pada periode ${formatIndonesianDate(dates[0], false)} s/d ${formatIndonesianDate(dates[2], false)}.`
 })
 
+const pdfEmptyMessage = computed(() => {
+  const { dates } = tableData.value
+  return DOC_STRINGS[pdfLang.value].emptyMessage(
+    formatDocDate(dates[0], pdfLang.value),
+    formatDocDate(dates[2], pdfLang.value),
+  )
+})
+
 const signDateText = computed(() => {
   const city = signCity.value.trim() || 'Jakarta'
-  return `${city}, ${formatIndonesianDate(baseDateISO.value, false)}`
+  return `${city}, ${formatDocDate(baseDateISO.value, pdfLang.value)}`
 })
+
+const resolvedSignUnit = computed(() =>
+  resolveSignUnit(signUnit.value, pdfLang.value),
+)
 
 function setInfoTableRef(el: unknown, index: number) {
   if (el) {
@@ -322,7 +349,7 @@ async function onDownloadPdf() {
       startDateH1ISO: startDateH1ISO.value,
       normalizedByDate: normalizedByDate.value,
       mapCanvases: page1Ref.value?.getMapCanvases?.() || [],
-      headerLang: pdfHeaderLang.value,
+      lang: pdfLang.value,
     })
     showToast(`PDF "${fileName}" berhasil dibuat dan diunduh!`, 'success')
   } catch (err) {
@@ -454,7 +481,7 @@ onMounted(() => {
         <PreviewToolbar
           v-model:zoom-level="zoomLevel"
           v-model:preview-mode="previewMode"
-          v-model:pdf-header-lang="pdfHeaderLang"
+          v-model:pdf-lang="pdfLang"
         />
 
         <div
@@ -469,19 +496,20 @@ onMounted(() => {
               ref="page1Ref"
               :doc-number="docNumber"
               :valid-range-text="validRangeText"
-              :map-day-labels="dayHeaders"
+              :map-day-labels="pdfDayHeaders"
               :zoom-level="zoomLevel"
-              :header-lang="pdfHeaderLang"
+              :lang="pdfLang"
               @map-click="onMapClick"
               @ready="renderAllCanvases"
             />
             <A4Page2
-              :day-headers="dayHeaders"
+              :day-headers="pdfDayHeaders"
               :rows="tableData.rows"
-              :empty-message="emptyMessage"
+              :empty-message="pdfEmptyMessage"
               :sign-date-text="signDateText"
-              :sign-unit="signUnit"
+              :sign-unit="resolvedSignUnit"
               :zoom-level="zoomLevel"
+              :lang="pdfLang"
             />
           </div>
 

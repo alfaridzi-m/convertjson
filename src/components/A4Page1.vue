@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { LOGO_SRC } from '@/lib/draw-logo'
+import { DOC_STRINGS, type DocLang } from '@/lib/i18n'
 import { nextTick, onMounted, ref } from 'vue'
 
 defineProps<{
@@ -7,7 +8,7 @@ defineProps<{
   validRangeText: string
   mapDayLabels: [string, string, string]
   zoomLevel: number
-  headerLang: 'en' | 'id'
+  lang: DocLang
 }>()
 
 const emit = defineEmits<{
@@ -47,8 +48,8 @@ defineExpose({
       <div class="kop-surat">
         <img :src="LOGO_SRC" alt="Logo BMKG" class="kop-logo" />
         <div class="kop-copy">
-          <p class="kop-title" :class="{ 'is-id': headerLang === 'id' }">
-            <template v-if="headerLang === 'id'">
+          <p class="kop-title" :class="{ 'is-id': lang === 'id' }">
+            <template v-if="lang === 'id'">
               BADAN METEOROLOGI, KLIMATOLOGI, DAN GEOFISIKA
             </template>
             <template v-else>
@@ -69,9 +70,9 @@ defineExpose({
       <div class="px-10 pt-3 pb-8">
       <div class="text-center mb-3">
         <h2 class="font-bold text-[14px] leading-tight uppercase">
-          INFORMASI POTENSI BANJIR PESISIR (ROB)
+          {{ DOC_STRINGS[lang].title }}
         </h2>
-        <div class="font-bold text-[12.5px] leading-tight mt-0.5">Wilayah Indonesia</div>
+        <div class="font-bold text-[12.5px] leading-tight mt-0.5">{{ DOC_STRINGS[lang].region }}</div>
         <div class="text-[11.5px] leading-tight mt-1 font-medium">
           {{ docNumber.trim() ? `No: ${docNumber.trim()}` : 'No: -' }}
         </div>

@@ -1,7 +1,12 @@
 import { jsPDF } from 'jspdf'
 import autoTable from 'jspdf-autotable'
-import { OFFICIAL_HIMBAUAN } from './constants'
-import { formatIndonesianDate } from './dates'
+import {
+  DOC_STRINGS,
+  buildValidRangeText,
+  formatDocDate,
+  resolveSignUnit,
+  type DocLang,
+} from './i18n'
 import { loadLogoPngDataUrl } from './draw-logo'
 import { buildThreeDayTableData } from './table-data'
 import type { NormalizedByDate } from './types'
@@ -14,7 +19,7 @@ export interface GeneratePdfOptions {
   startDateH1ISO: string
   normalizedByDate: NormalizedByDate
   mapCanvases: (HTMLCanvasElement | null)[]
-  headerLang: 'en' | 'id'
+  lang: DocLang
 }
 
 export async function generateOfficialPDF(opts: GeneratePdfOptions): Promise<string> {
@@ -26,8 +31,9 @@ export async function generateOfficialPDF(opts: GeneratePdfOptions): Promise<str
     startDateH1ISO,
     normalizedByDate,
     mapCanvases,
-    headerLang,
+    lang,
   } = opts
+  const t = DOC_STRINGS[lang]
 
   const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' })
   const pageW = 210
@@ -56,7 +62,7 @@ export async function generateOfficialPDF(opts: GeneratePdfOptions): Promise<str
   doc.setFont('helvetica', 'bold')
   doc.setFontSize(16.1)
   doc.setTextColor(0, 0, 0)
-  if (headerLang === 'id') {
+  if (lang === 'id') {
     // Center the one-line Indonesian title in the same band as the two English lines
     doc.text(
       'BADAN METEOROLOGI, KLIMATOLOGI, DAN GEOFISIKA',
@@ -109,13 +115,13 @@ export async function generateOfficialPDF(opts: GeneratePdfOptions): Promise<str
   let curY = kopH + 6
   doc.setFont('helvetica', 'bold')
   doc.setFontSize(11)
-  doc.text('INFORMASI POTENSI BANJIR PESISIR (ROB)', pageW / 2, curY, {
+  doc.text(t.title.toUpperCase(), pageW / 2, curY, {
     align: 'center',
   })
 
   curY += 4.6
   doc.setFontSize(10)
-  doc.text('Wilayah Indonesia', pageW / 2, curY, { align: 'center' })
+  doc.text(t.region, pageW / 2, curY, { align: 'center' })
 
   const docNo = docNumber.trim()
   curY += 4.5
@@ -126,7 +132,7 @@ export async function generateOfficialPDF(opts: GeneratePdfOptions): Promise<str
   curY += 4.5
   doc.setFont('helvetica', 'normal')
   doc.text(
-    `Berlaku Tanggal ${formatIndonesianDate(dates[0], false)} - ${formatIndonesianDate(dates[2], false)}`,
+    buildValidRangeText(dates, lang),
     pageW / 2,
     curY,
     { align: 'center' },
@@ -141,7 +147,7 @@ export async function generateOfficialPDF(opts: GeneratePdfOptions): Promise<str
     doc.setFontSize(8)
     doc.setTextColor(30, 30, 30)
     doc.text(
-      formatIndonesianDate(dates[i], false),
+      formatDocDate(dates[i], lang),
       marginX,
       curY,
     )
@@ -162,10 +168,10 @@ export async function generateOfficialPDF(opts: GeneratePdfOptions): Promise<str
 
   const tableHead = [
     [
-      'Provinsi',
-      formatIndonesianDate(dates[0], false),
-      formatIndonesianDate(dates[1], false),
-      formatIndonesianDate(dates[2], false),
+      t.provinceHeader,
+      formatDocDate(dates[0], lang),
+      formatDocDate(dates[1], lang),
+      formatDocDate(dates[2], lang),
     ],
   ]
 
@@ -191,7 +197,10 @@ export async function generateOfficialPDF(opts: GeneratePdfOptions): Promise<str
     : [
         [
           {
-            content: `Tidak terdapat potensi banjir pesisir (rob) pada periode ${formatIndonesianDate(dates[0], false)} - ${formatIndonesianDate(dates[2], false)}.`,
+            content: t.emptyMessage(
+              formatDocDate(dates[0], lang),
+              formatDocDate(dates[2], lang),
+            ),
             colSpan: 4,
             styles: {
               halign: 'center' as const,
@@ -354,7 +363,7 @@ export async function generateOfficialPDF(opts: GeneratePdfOptions): Promise<str
   ).lastAutoTable
   let afterTableY = (lastAutoTable?.finalY ?? 40) + 8
 
-  const [p1, p2, p3] = OFFICIAL_HIMBAUAN
+  const [p1, p2, p3] = t.himbauan
 
   doc.setFont('helvetica', 'normal')
   doc.setFontSize(9.5)
@@ -387,12 +396,12 @@ export async function generateOfficialPDF(opts: GeneratePdfOptions): Promise<str
   afterTableY += 5
   const signX = pageW - marginX - 62
   const city = signCity.trim() || 'Jakarta'
-  const unit = signUnit.trim() || 'Direktorat Meteorologi Maritim'
+  const unit = resolveSignUnit(signUnit, lang)
 
   doc.setFont('helvetica', 'normal')
   doc.setFontSize(9.5)
   doc.text(
-    `${city}, ${formatIndonesianDate(baseDateISO, false)}`,
+    `${city}, ${formatDocDate(baseDateISO, lang)}`,
     signX,
     afterTableY,
   )

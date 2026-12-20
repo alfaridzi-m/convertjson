@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { OFFICIAL_HIMBAUAN } from '@/lib/constants'
+import { DOC_STRINGS, type DocLang } from '@/lib/i18n'
 import type { TableRow } from '@/lib/types'
 
 defineProps<{
@@ -9,6 +9,7 @@ defineProps<{
   signDateText: string
   signUnit: string
   zoomLevel: number
+  lang: DocLang
 }>()
 </script>
 
@@ -25,7 +26,7 @@ defineProps<{
         <table class="bmkg-table">
           <thead>
             <tr>
-              <th class="w-[16%]">Provinsi</th>
+              <th class="w-[16%]">{{ DOC_STRINGS[lang].provinceHeader }}</th>
               <th class="w-[28%]">{{ dayHeaders[0] }}</th>
               <th class="w-[28%]">{{ dayHeaders[1] }}</th>
               <th class="w-[28%]">{{ dayHeaders[2] }}</th>
@@ -63,15 +64,15 @@ defineProps<{
       </div>
 
       <div class="mt-6 space-y-3 text-[12px] leading-relaxed text-justify text-gray-900">
-        <p>{{ OFFICIAL_HIMBAUAN[0] }}</p>
-        <p>{{ OFFICIAL_HIMBAUAN[1] }}</p>
-        <p>{{ OFFICIAL_HIMBAUAN[2] }}</p>
+        <p>{{ DOC_STRINGS[lang].himbauan[0] }}</p>
+        <p>{{ DOC_STRINGS[lang].himbauan[1] }}</p>
+        <p>{{ DOC_STRINGS[lang].himbauan[2] }}</p>
       </div>
 
       <div class="mt-8 flex justify-end">
         <div class="text-left min-w-[235px] text-[12px] leading-relaxed">
           <div>{{ signDateText }}</div>
-          <div class="font-bold mt-0.5">{{ signUnit || 'Direktorat Meteorologi Maritim' }}</div>
+          <div class="font-bold mt-0.5">{{ signUnit }}</div>
         </div>
       </div>
     </div>
